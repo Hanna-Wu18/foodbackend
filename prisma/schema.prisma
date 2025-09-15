@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model abook {
+  ab_id         Int       @id @default(autoincrement())
+  ab_name       String?   @db.VarChar(255)
+  ab_email      String?   @unique(map: "ab_email") @db.VarChar(255)
+  ab_mobile     String?   @db.VarChar(255)
+  ab_birthday   DateTime? @db.Date
+  ab_address    String?   @db.VarChar(255)
+  ab_created_at DateTime  @default(now()) @db.DateTime(0)
+}
+
+model menuitem {
+  menu_id    Int     @id @default(autoincrement())
+  menu_name  String? @db.VarChar(255)
+  menu_price Decimal? @db.Decimal(10,2)
+  order_id   Int?
+  orders     orders? @relation(fields: [order_id], references: [od_id])
+}
+
+model orders {
+  od_id      Int        @id @default(autoincrement())
+  userId     Int?
+  quantity   Int?
+  created_at DateTime   @default(now()) @db.DateTime(0)
+
+  menuitem   menuitem[]
+  users      users?     @relation(fields: [userId], references: [us_id])
+}
+
+model users {
+  us_id       Int      @id @default(autoincrement())
+  us_name     String?  @db.VarChar(255)
+  us_email    String?  @unique(map: "us_email") @db.VarChar(255)
+  us_password String?  @db.VarChar(255)
+  created_at  DateTime @default(now()) @db.DateTime(0)
+
+  orders      orders[]
+}
